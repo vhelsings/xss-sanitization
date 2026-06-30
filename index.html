@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SANITIZATION CONSOLE — Client-Side XSS Defense Demo</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="h-screen w-screen overflow-hidden bg-paper text-ink font-mono">
+
+  <div class="h-screen w-full grid grid-rows-[auto_1fr_1.05fr] gap-3 p-3 md:gap-4 md:p-4 box-border">
+
+        <header class="border-ink border-[3px] bg-white grid grid-cols-[auto_1fr_auto] gap-4 md:gap-6 items-center p-3 md:p-4 min-h-0">
+
+            <div class="flex items-center gap-3 md:gap-4">
+          <div class="w-12 h-12 md:w-14 md:h-14 shrink-0 border-[2.5px] border-ink rounded-sm flex items-center justify-center bg-paper -rotate-1">
+          <svg viewBox="0 0 48 48" class="w-7 h-7 md:w-8 md:h-8 text-ink" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M24 4 L40 10 V22 C40 34 33 41 24 44 C15 41 8 34 8 22 V10 Z" />
+            <ellipse cx="24" cy="24" rx="6.5" ry="8.5" />
+            <line x1="24" y1="15.5" x2="24" y2="32.5" />
+            <line x1="18" y1="19" x2="13.5" y2="15.5" />
+            <line x1="30" y1="19" x2="34.5" y2="15.5" />
+            <line x1="18" y1="29" x2="13.5" y2="32.5" />
+            <line x1="30" y1="29" x2="34.5" y2="32.5" />
+            <line x1="17.5" y1="24" x2="12" y2="24" />
+            <line x1="30.5" y1="24" x2="36" y2="24" />
+          </svg>
+        </div>
+
+        <div class="leading-tight">
+          <p class="text-[10px] md:text-xs tracking-[0.2em] text-accent font-bold uppercase">Client-Side XSS Defense — Demo&nbsp;01</p>
+          <h1 class="text-lg md:text-2xl font-extrabold uppercase tracking-tight">Sanitization Console</h1>
+        </div>
+      </div>
+
+      <p class="hidden sm:block font-sans text-xs md:text-sm text-ink/70 leading-snug max-w-xl">
+        Cross-Site Scripting happens when untrusted text is rendered as live HTML, letting an attacker's
+        markup or script run inside someone else's page. Type a payload below and watch the same string
+        handled two ways — once raw, once escaped — to see exactly what sanitization stops.
+      </p>
+
+      <div class="flex flex-col items-end gap-1 shrink-0">
+        <div class="flex items-center gap-2 border-[2px] border-ink px-2.5 py-1 bg-ink text-paper">
+          <span class="w-2 h-2 rounded-full bg-safe-bright animate-pulse-dot"></span>
+          <span class="text-[10px] md:text-xs font-bold tracking-[0.15em] uppercase">Live Parser</span>
+        </div>
+        <p class="text-[9px] md:text-[10px] text-ink/50 uppercase tracking-wider">no network · no backend</p>
+      </div>
+    </header>
+
+    <section class="border-ink border-[3px] bg-white p-3 md:p-4 flex flex-col gap-2 min-h-0">
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 border-[2px] border-ink text-xs font-extrabold">01</span>
+          <label for="raw-input" class="text-xs md:text-sm font-extrabold uppercase tracking-wide">Raw Input <span class="text-ink/50 font-medium normal-case">— untrusted string</span></label>
+        </div>
+
+        <div class="flex items-center gap-3 text-[10px] md:text-xs font-bold uppercase tracking-wide">
+          <span class="text-ink/60"><span id="char-count">0</span> chars</span>
+          <span class="border-[2px] border-danger text-danger px-1.5 py-0.5"><span id="danger-count">0</span> dangerous chars caught</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5">
+        <button data-payload="&lt;script&gt;alert('XSS')&lt;/script&gt;" class="payload-chip">&lt;script&gt;</button>
+        <button data-payload="&lt;img src=x onerror=&quot;alert('Box A just executed code')&quot;&gt;" class="payload-chip">&lt;img onerror&gt;</button>
+        <button data-payload="&lt;svg onload=&quot;document.body.style.background='#D7263D'&quot;&gt;" class="payload-chip">&lt;svg onload&gt;</button>
+        <button data-payload="Hi, it&#x27;s &quot;Alex&quot; &lt;3 / friendly text" class="payload-chip">plain text</button>
+        <button id="clear-btn" class="payload-chip ml-auto !border-ink/30 !text-ink/50">clear</button>
+      </div>
+
+      <textarea
+        id="raw-input"
+        spellcheck="false"
+        autocomplete="off"
+        class="flex-1 min-h-0 w-full resize-none border-[2px] border-ink bg-paper p-3 text-sm md:text-base font-mono leading-relaxed focus:outline-none focus:ring-4 focus:ring-accent/30"
+        placeholder="Type or paste a string here — try: <img src=x onerror=alert(1)>"
+      ></textarea>
+    </section>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 min-h-0">
+
+      <div class="relative border-[3px] border-danger bg-white flex flex-col min-h-0 overflow-hidden">
+        <div class="bg-danger text-white px-3 py-2 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 border-[2px] border-white text-xs font-extrabold">A</span>
+            <h2 class="text-xs md:text-sm font-extrabold uppercase tracking-wide">Unsanitized · innerHTML</h2>
+          </div>
+          <span class="text-[9px] md:text-[10px] font-bold uppercase tracking-widest opacity-90">DOM injection live</span>
+        </div>
+
+        <div class="flex-1 min-h-0 overflow-auto p-3 md:p-4">
+          <p class="text-[10px] md:text-[11px] font-sans text-ink/45 uppercase tracking-wide mb-2">Rendered directly into the DOM, unmodified:</p>
+          <div id="output-vulnerable" class="text-sm md:text-base leading-relaxed break-words"></div>
+        </div>
+
+        <div class="pointer-events-none absolute bottom-2 right-2 md:bottom-3 md:right-3 border-[3px] border-danger text-danger px-2 py-1 rotate-[-8deg] opacity-80 select-none">
+          <span class="text-[10px] md:text-xs font-extrabold tracking-[0.15em] uppercase">Executing</span>
+        </div>
+      </div>
+
+      <div class="relative border-[3px] border-safe bg-white flex flex-col min-h-0 overflow-hidden">
+        <div class="bg-safe text-white px-3 py-2 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 border-[2px] border-white text-xs font-extrabold">B</span>
+            <h2 class="text-xs md:text-sm font-extrabold uppercase tracking-wide">Sanitized · textContent</h2>
+          </div>
+          <span class="text-[9px] md:text-[10px] font-bold uppercase tracking-widest opacity-90"><span id="escaped-count">0</span> chars escaped</span>
+        </div>
+
+        <div class="flex-1 min-h-0 overflow-auto p-3 md:p-4 flex flex-col gap-3">
+          <div>
+            <p class="text-[10px] md:text-[11px] font-sans text-ink/45 uppercase tracking-wide mb-2">Rendered as inert text — nothing here can execute:</p>
+            <div id="output-safe" class="text-sm md:text-base leading-relaxed break-words"></div>
+          </div>
+          <div class="border-t-[2px] border-dashed border-ink/20 pt-2">
+            <p class="text-[10px] md:text-[11px] font-sans text-ink/45 uppercase tracking-wide mb-1">Encoded source string (what gets stored / re-inserted into HTML):</p>
+            <code id="output-encoded" class="block text-[11px] md:text-xs font-mono text-ink/80 break-all"></code>
+          </div>
+        </div>
+
+        <div class="pointer-events-none absolute bottom-2 right-2 md:bottom-3 md:right-3 border-[3px] border-safe text-safe px-2 py-1 rotate-[6deg] opacity-80 select-none">
+          <span class="text-[10px] md:text-xs font-extrabold tracking-[0.15em] uppercase">Neutralized</span>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
