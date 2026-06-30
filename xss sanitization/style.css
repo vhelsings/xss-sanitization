@@ -1,0 +1,132 @@
+/* =========================================================================
+   DESIGN TOKENS
+   "Security audit / schematic" palette — light paper ground, thick ink
+   borders, a single cobalt accent for system labels, crimson for danger,
+   deep green for safety. Deliberately not dark-mode-with-neon-accent.
+   ========================================================================= */
+:root {
+  --paper: #F3F2EC;       /* warm off-white "blueprint paper" ground */
+  --ink: #14181C;         /* near-black ink for borders + primary text */
+  --accent: #2452C9;      /* cobalt — system / status labels only */
+  --danger: #D7263D;      /* crimson — unsanitized / vulnerable output */
+  --danger-deep: #7A0E1D;
+  --safe: #1F7A4D;        /* deep green — sanitized / safe output */
+  --safe-bright: #4ADE80;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  /* Hard rule: the page itself never scrolls. Internal panels may. */
+  overflow: hidden;
+}
+
+body {
+  font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+}
+
+.font-sans {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* Tailwind's CDN build doesn't know these custom colors by default,
+   so we expose them as plain utility classes here. */
+.bg-paper   { background-color: var(--paper); }
+.bg-ink     { background-color: var(--ink); }
+.bg-accent  { background-color: var(--accent); }
+.bg-danger  { background-color: var(--danger); }
+.bg-safe    { background-color: var(--safe); }
+.bg-safe-bright { background-color: var(--safe-bright); }
+
+.text-ink     { color: var(--ink); }
+.text-accent  { color: var(--accent); }
+.text-danger  { color: var(--danger); }
+.text-safe    { color: var(--safe); }
+
+.border-ink     { border-color: var(--ink); }
+.border-accent  { border-color: var(--accent); }
+.border-danger  { border-color: var(--danger); }
+.border-safe    { border-color: var(--safe); }
+
+/* Opacity-friendly ink variants used in a couple of spots above */
+.text-ink\/70  { color: rgba(20, 24, 28, 0.70); }
+.text-ink\/60  { color: rgba(20, 24, 28, 0.60); }
+.text-ink\/50  { color: rgba(20, 24, 28, 0.50); }
+.text-ink\/45  { color: rgba(20, 24, 28, 0.45); }
+.border-ink\/30  { border-color: rgba(20, 24, 28, 0.30); }
+.border-ink\/20  { border-color: rgba(20, 24, 28, 0.20); }
+.text-ink\/80 { color: rgba(20, 24, 28, 0.80); }
+
+/* =========================================================================
+   PAYLOAD CHIPS — quick-insert buttons above the textarea
+   ========================================================================= */
+.payload-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  padding: 3px 8px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, transform 80ms ease;
+}
+.payload-chip:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.payload-chip:active {
+  transform: scale(0.96);
+}
+
+/* =========================================================================
+   FOCUS STATES — visible keyboard focus everywhere, per accessibility floor
+   ========================================================================= */
+button:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* =========================================================================
+   LIVE-STATUS PULSE DOT (header "Live Parser" badge)
+   ========================================================================= */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55); }
+  50%      { opacity: 0.6; box-shadow: 0 0 0 4px rgba(74, 222, 128, 0); }
+}
+.animate-pulse-dot {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse-dot { animation: none; }
+}
+
+/* =========================================================================
+   OUTPUT PANEL SCROLLBARS — thin, in-theme, only inside the result panes
+   (the page itself never needs one, per the zero-scroll requirement)
+   ========================================================================= */
+#output-vulnerable,
+#output-safe,
+.overflow-auto {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20, 24, 28, 0.35) transparent;
+}
+.overflow-auto::-webkit-scrollbar {
+  width: 8px;
+}
+.overflow-auto::-webkit-scrollbar-thumb {
+  background-color: rgba(20, 24, 28, 0.3);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* Selection color tuned to the palette instead of the browser default blue */
+::selection {
+  background: var(--accent);
+  color: white;
+}
